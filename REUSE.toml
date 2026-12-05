@@ -1,0 +1,11 @@
+# Copyright and licence of every file (https://reuse.software): ours (MIT) unless an annotation below says whose.
+# When several annotations match a file, the last one is the one that counts.
+version = 1
+SPDX-PackageName = "ooidget-mcp"
+SPDX-PackageSupplier = "da-z"
+
+[[annotations]]
+path = "**"
+precedence = "closest"
+SPDX-FileCopyrightText = "2026 da-z"
+SPDX-License-Identifier = "MIT"
