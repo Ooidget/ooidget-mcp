@@ -6,4 +6,4 @@ Part of ../ooidget-ui. History split out of the editor repository, 2026-10-25.
 
 ## Licence
 
-MIT (`LICENSE`), copyright (c) 2026 da-z.
+MIT (`LICENSE`), copyright (c) 2026 Ooidget Contributors.
