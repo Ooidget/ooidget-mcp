@@ -1,0 +1,31 @@
+name: ci
+on:
+  push:
+  pull_request:
+
+jobs:
+  build:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, windows-latest]
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - name: Code-check tools (Linux)
+        if: runner.os == 'Linux'
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y clang-format
+          pip install lizard
+      - name: Configure
+        run: cmake -S . -B build -DCMAKE_BUILD_TYPE=Release
+      - name: Build
+        run: cmake --build build --config Release
+      - name: Test
+        # the format and complexity checks need clang-format and lizard: they run on Linux only, below
+        run: ctest --test-dir build --build-config Release --output-on-failure -E "_(format|complexity)_check"
+      - name: Code checks (Linux)
+        if: runner.os == 'Linux'
+        run: ctest --test-dir build --output-on-failure -R "_(format|complexity)_check"
