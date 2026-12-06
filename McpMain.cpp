@@ -1,32 +1,28 @@
-// ooidget_ui_mcp: Ooidget's MCP server (stdio, JSON-RPC 2.0, one message a line). Its tools are ooidget_ui::tools: the editor's
-// (forwarded to the open editor, so an agent's authoring shows live) and the image tools (run here).
-#include "Tools.h"
+// ooidget_ui_mcp: Ooidget's MCP server on stdio (JSON-RPC 2.0, one message a line). It has no tools of its own: it serves
+// those of the running apps named by --channel (each answers tools/list and the calls on its channel, see Mcp.h).
+//   ooidget_ui_mcp --channel <name> [--channel <name> ...] [--name <server name>] [--instructions <text>]
+// A program that wants its own tools in process links ooidget_ui_mcp_core instead and calls Registry::add and serve.
+#include "Mcp.h"
 #include <iostream>
 #include <string>
 
-using json = nlohmann::json;
-
-int main()
+int main(int argc, char** argv)
 {
-    std::ios::sync_with_stdio(false);
-    for (std::string line; std::getline(std::cin, line);) {
-        if (line.empty()) continue;
-        json q = json::parse(line, nullptr, false);
-        if (q.is_discarded() || !q.contains("method")) continue;
-        const std::string m = q["method"];
-        if (!q.contains("id")) continue;   // (a notification: nothing to answer)
-        json r = { { "jsonrpc", "2.0" }, { "id", q["id"] } };
-        if (m == "initialize")
-            r["result"] = { { "protocolVersion", q["params"].value("protocolVersion", "2025-06-18") }, { "capabilities", { { "tools", json::object() } } },
-                            { "serverInfo", { { "name", "ooidget-ui" }, { "version", "0.1.0" } } },
-                            { "instructions", "Ooidget: author interface components live in the editor (open it first), render them with the baker, compare images." } };
-        else if (m == "tools/list") r["result"] = { { "tools", ooidget_ui::tools::list() } };
-        else if (m == "tools/call") {
-            const json res = ooidget_ui::tools::call(q["params"].value("name", ""), q["params"].value("arguments", json::object()));
-            r["result"] = { { "content", json::array({ { { "type", "text" }, { "text", res.dump(1) } } }) }, { "isError", res.contains("error") } };
-        } else if (m == "ping") r["result"] = json::object();
-        else r["error"] = { { "code", -32601 }, { "message", "no method " + m } };
-        std::cout << r.dump() << "\n" << std::flush;
+    ooidget_ui::mcp::Registry registry;
+    ooidget_ui::mcp::ServerInfo info;
+    for (int i = 1; i < argc; ++i) {
+        const std::string flag = argv[i];
+        const bool hasValue = i + 1 < argc;
+        if (flag == "--channel" && hasValue) registry.forward(argv[++i]);
+        else if (flag == "--name" && hasValue) info.name = argv[++i];
+        else if (flag == "--instructions" && hasValue) info.instructions = argv[++i];
+        else {
+            std::cerr << "usage: ooidget_ui_mcp --channel <name> [--channel <name> ...] [--name <name>] [--instructions <text>]\n";
+            return 2;
+        }
     }
+    registry.setInfo(info);
+    std::ios::sync_with_stdio(false);
+    ooidget_ui::mcp::serve(registry, std::cin, std::cout);
     return 0;
 }

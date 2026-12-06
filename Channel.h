@@ -1,4 +1,4 @@
-// ooidget_ui::Channel - a local, line-based request channel between a running Ooidget app (the editor) and its tools (the MCP
+// ooidget_ui::Channel - a local, line-based request channel between a running Ooidget app and its tools (the MCP
 // bridge): each request one JSON line, each reply one line. The app serves it on a thread of its own; a client connects,
 // sends, reads the reply. By name: a named pipe on Windows (\\.\pipe\<name>); a Unix socket elsewhere (not yet built).
 #pragma once
