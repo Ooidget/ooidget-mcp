@@ -13,7 +13,10 @@ int failures = 0;
 
 void check(bool ok, const char* what)
 {
-    if (!ok) { std::cerr << "FAILED: " << what << "\n"; ++failures; }
+    if (!ok) {
+        std::cerr << "FAILED: " << what << "\n";
+        ++failures;
+    }
 }
 
 Tool echo()

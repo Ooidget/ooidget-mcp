@@ -31,13 +31,13 @@ struct ServerInfo {
 
 class Registry {
 public:
-    void add(Tool tool);                       // replaces a tool of the same name
-    void forward(std::string channel);         // the tools an app serves on this channel (asked when listed and when an unknown name is called)
+    void add(Tool tool);   // replaces a tool of the same name
+    void forward(std::string channel);   // the tools an app serves on this channel (asked when listed and when an unknown name is called)
     void setInfo(ServerInfo info) { info_ = std::move(info); }
     const ServerInfo& info() const { return info_; }
 
-    Json list();                               // MCP tools/list entries: this registry's tools, then each forwarded app's
-    Json listOwn() const;                      // this registry's own tools only (what an app answers on its channel)
+    Json list();   // MCP tools/list entries: this registry's tools, then each forwarded app's
+    Json listOwn() const;   // this registry's own tools only (what an app answers on its channel)
     Json call(const std::string& name, const Json& arguments);   // {"error": "..."} for an unknown tool or an app that is not there
 
 private:

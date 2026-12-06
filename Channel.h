@@ -15,9 +15,14 @@ public:
     ~ChannelServer() { stop(); }
     bool start(const std::string& name, Handler h);
     void stop();
+
 private:
     void run();
-    std::string name_; Handler handler_; std::thread thread_; std::atomic<bool> stopping_{ false }; void* current_ = nullptr;
+    std::string name_;
+    Handler handler_;
+    std::thread thread_;
+    std::atomic<bool> stopping_{ false };
+    void* current_ = nullptr;
 };
 
 // one request: its reply, or false (no app serving that name, or it went away) with why in err

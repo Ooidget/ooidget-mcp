@@ -6,10 +6,7 @@
 namespace ooidget_ui::mcp {
 
 namespace {
-Json errorReply(const Json& id, int code, const std::string& message)
-{
-    return { { "jsonrpc", "2.0" }, { "id", id }, { "error", { { "code", code }, { "message", message } } } };
-}
+Json errorReply(const Json& id, int code, const std::string& message) { return { { "jsonrpc", "2.0" }, { "id", id }, { "error", { { "code", code }, { "message", message } } } }; }
 
 Json describe(const Tool& t) { return { { "name", t.name }, { "description", t.description }, { "inputSchema", t.inputSchema } }; }
 
@@ -33,7 +30,10 @@ std::vector<Json> Registry::askChannel(const std::string& channel, std::string& 
     std::string reply;
     if (!channelCall(channel, Json{ { "method", "tools/list" } }.dump(), reply, err)) return {};
     const Json r = Json::parse(reply, nullptr, false);
-    if (r.is_discarded() || !r.contains("tools") || !r["tools"].is_array()) { err = "'" + channel + "' did not answer tools/list"; return {}; }
+    if (r.is_discarded() || !r.contains("tools") || !r["tools"].is_array()) {
+        err = "'" + channel + "' did not answer tools/list";
+        return {};
+    }
     return r["tools"].get<std::vector<Json>>();
 }
 
@@ -101,7 +101,8 @@ std::optional<Json> handle(Registry& registry, const Json& request)
     Json reply = { { "jsonrpc", "2.0" }, { "id", request["id"] } };
     if (method == "initialize") {
         const ServerInfo& info = registry.info();
-        Json result = { { "protocolVersion", params(request).value("protocolVersion", "2025-06-18") }, { "capabilities", { { "tools", Json::object() } } },
+        Json result = { { "protocolVersion", params(request).value("protocolVersion", "2025-06-18") },
+                        { "capabilities", { { "tools", Json::object() } } },
                         { "serverInfo", { { "name", info.name }, { "version", info.version } } } };
         if (!info.instructions.empty()) result["instructions"] = info.instructions;
         reply["result"] = std::move(result);
